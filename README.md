@@ -10,6 +10,7 @@ TLDR: this is vibecoded slop for experimental purposes.
 * Some small quality of life features made such as using the d-pad to scroll through menus on the desktop.
 * Custom wallpapers. Use a USB device or FTP to import your own wallpapers. Guide can be found in the Help app on the desktop (wallpapers.txt)
 * Erase All Data. You have the option to erase your entire save data to revert back to a clean new save from the Customization app or through the PS3's save data utility.
+* Brand New Wallpaper. "Ready at Dawn" is a drawing I did back in 2025, edited to fit on a 1080p display. It is not an AI generated image.
 
 # How to Install
 You need to build the PKG yourself or use the provided PKG release. Either way should be fine.
