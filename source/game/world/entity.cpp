@@ -2,6 +2,7 @@
 #include "entity.h"
 #include "tilemap.h"
 #include "../core/game_state.h"
+#include "../core/settings.h"
 #include "../../engine/gm.h"
 #include "../../platform/sys.h"
 #include "player.h"
@@ -233,6 +234,7 @@ void Entity::SetActivePage(int idx) {
 void Entity::SetNPCSheet(const std::string &sheet, int h) {
 	npcSheet = lower(sheet);
 	if (state->flag(160) && npcSheet.compare(0, 4, "niko") == 0) npcSheet.replace(0, 4, "en");
+	colorAberrate = npcSheet.compare(0, 2, "en") == 0;
 	hue = h;
 	ReloadTextures();
 }
@@ -272,7 +274,25 @@ void Entity::Movement() {
 	pos.y += vel.y;
 }
 
+// MathHelper.HandleAbberateUpdate(ref timer, ref offset, 1, 33)
+static void aberrate(int &timer, Vec2 &off) {
+	if (timer > 0) {
+		if (--timer <= 0) { timer = 0; off = Vec2(); }
+	} else if (util::random(1, 100) < 33) {
+		timer = util::random(2, 8);
+		off = Vec2(util::random(-1, 1), util::random(-1, 1));
+	}
+}
+
+void Entity::UpdateAberration() {
+	if (!colorAberrate) return;
+	aberrate(aberrTimer[0], aberrOffset[0]);   // the PC's order: red, blue, green
+	aberrate(aberrTimer[2], aberrOffset[2]);
+	aberrate(aberrTimer[1], aberrOffset[1]);
+}
+
 void Entity::Update() {
+	UpdateAberration();
 	if (isTouchingPlayerAndTriggeredEvent) {
 		Entity *pl = map->GetPlayer();
 		if (StartScriptOnPlayerTouch()) {
@@ -378,6 +398,11 @@ void Entity::Draw(Vec2 camPos, GameTone tone) {
 		int row = ((int)direction - 2) / 2;
 		Rect src(frameIndex * spriteSize.x, row * spriteSize.y, spriteSize.x, spriteSize.y);
 		gm::blit(sheetTex, z, src, a, hue, blendMode, 2, tone);
+		if (colorAberrate && settings().chromaAberration) {
+			gm::blit(sheetTex, z + aberrOffset[0], src, a * 0.5f, hue, gfx::Blend::Additive, 2, tone, 1, 0, 0);
+			gm::blit(sheetTex, z + aberrOffset[1], src, a * 0.5f, hue, gfx::Blend::Additive, 2, tone, 0, 1, 0);
+			gm::blit(sheetTex, z + aberrOffset[2], src, a * 0.5f, hue, gfx::Blend::Additive, 2, tone, 0, 0, 1);
+		}
 		if (hasLightmap && lightmapTex) {
 			Vec2 sz(spriteSize.x * 2, spriteSize.y * 2);
 			gm::blit(lightmapTex, Vec2(z.x * 2, z.y * 2), Rect(frameIndex * sz.x, row * sz.y, sz.x, sz.y),

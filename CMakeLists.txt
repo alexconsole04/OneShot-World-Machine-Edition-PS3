@@ -41,6 +41,7 @@ set(SOURCES
     source/game/world/tilemap_load.cpp
     # Game: boot, title, menus, text boxes
     source/game/ui/boot_sequence.cpp
+    source/game/ui/save_bulb.cpp
     source/game/ui/debug_map_menu.cpp
     source/game/ui/fast_travel_menu.cpp
     source/game/ui/menus.cpp

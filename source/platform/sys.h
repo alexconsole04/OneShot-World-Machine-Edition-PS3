@@ -58,5 +58,7 @@ bool save_write(const char *name, const std::string &data);
 bool save_delete(const char *name);
 // Wait until every change so far has been written.
 void save_flush();
+// Changes are waiting to be written or being written (the save bulb shows).
+bool save_writing();
 
 } // namespace sys

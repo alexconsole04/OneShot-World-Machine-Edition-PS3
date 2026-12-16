@@ -101,12 +101,21 @@ fake.self, zipped.
   file names mapped to 8.3 there). save_io.cpp keeps every save file in memory and writes
   changes on a background thread. Saves from before 1.01 (USRDIR/saves) are copied in once,
   then that folder becomes saves.old. If the save utility fails, USRDIR/saves is used as before.
+  While it has anything to write, sys::save_writing() is true and ui/save_bulb.cpp shows the
+  PC's spinning bulb in the bottom right (MasterSaveManager: 90 frames after, fading the last 60).
 - Imported wallpapers: /dev_hdd0/OneShot/wallpapers (moved from USRDIR/wallpapers once).
 - Host: OSPS3_SAVEDIR (a plain folder, save_folder.cpp) and OSPS3_WALLPAPERS.
 
 ## Debug overlay (hidden)
 L1 + R1 + SELECT opens it, SELECT closes it; holding SELECT for a second marks the log at any
 time. While it's up: L1 = map switcher, R1 = texture viewer. Host input: "lke 5" opens it.
+
+## PC behaviours worth knowing
+- NPCs (and the player) on sheets starting "en" draw red/green/blue copies (Entity.colorAbberate;
+  entity.cpp), off with the chromatic aberration setting.
+- Controls window: 34 px rows, 5 shown, a vertical slider scrolls the rest (ControlsWindow).
+- Alpha test (> 0) is on in gfx_gcm.cpp: no change on a PS3; on RPCS3 it hides the colours in
+  transparent texels. RPCS3 still cuts sprites where glows overlap; left alone (real PS3 is fine).
 
 ## Open questions / ideas
 - Dragging the clover window sometimes stutters (reported once, not diagnosed).

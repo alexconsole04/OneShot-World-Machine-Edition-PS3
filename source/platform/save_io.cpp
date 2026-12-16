@@ -77,6 +77,12 @@ void save_flush() {
 	}
 }
 
+bool save_writing() {
+	if (!g_loaded || !g_mon) return false;
+	MonitorLock l(g_mon);
+	return g_busy || !g_dirty.empty() || !g_gone.empty();
+}
+
 bool save_exists(const char *name) {
 	ensure_loaded();
 	MonitorLock l(g_mon);

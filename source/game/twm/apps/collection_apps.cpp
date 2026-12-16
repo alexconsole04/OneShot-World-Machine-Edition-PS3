@@ -882,6 +882,8 @@ ControlsWindow::ControlsWindow() {
 	moveDead->increment = 2;
 	moveDead->SetValue(settings().moveDeadZone);
 	moveDead->onValueChanged = [](int v) { settings().moveDeadZone = v; settings().ApplyInput(); };
+	// The button list shows 5 of its 9 rows; this scrolls it (no label, vertical).
+	rowScroll.reset(new Slider("", 0, 9 - 5, Vec2(222, 36), 164, true, true));
 	mouseDead.reset(new Slider(loc::twm("controls_app_mouse_deadzone_slider_label"), 0, 50, Vec2(246, 48), 200));
 	mouseDead->increment = 2;
 	mouseDead->SetValue(settings().mouseDeadZone);
@@ -910,6 +912,7 @@ bool ControlsWindow::Update(bool consumed) {
 	if (!IsModalOpen()) {
 		Vec2 pp(pos.x + 2, pos.y + 26);
 		bool can = !consumed && !minimized;
+		rowScroll->Update(pp, can);
 		moveDead->Update(pp, can);
 		mouseDead->Update(pp, can);
 		mouseSpeed->Update(pp, can);
@@ -919,10 +922,12 @@ bool ControlsWindow::Update(bool consumed) {
 }
 
 void ControlsWindow::PadInput() {
-	// Up/Down: pick a slider or the button; Left/Right: change; Cross: press.
-	if (pad_repeat(input::BTN_UP)) { sel = (sel + 3) % 4; padUsed = true; }
-	else if (pad_repeat(input::BTN_DOWN)) { sel = (sel + 1) % 4; padUsed = true; }
-	Slider *s = sel == 0 ? moveDead.get() : sel == 1 ? mouseDead.get() : sel == 2 ? mouseSpeed.get() : nullptr;
+	// Up/Down: pick the button list, a slider or the button; Left/Right:
+	// scroll the list / change the slider; Cross: press.
+	if (pad_repeat(input::BTN_UP)) { sel = (sel + 4) % 5; padUsed = true; }
+	else if (pad_repeat(input::BTN_DOWN)) { sel = (sel + 1) % 5; padUsed = true; }
+	Slider *s = sel == 0 ? rowScroll.get() : sel == 1 ? moveDead.get() : sel == 2 ? mouseDead.get()
+	          : sel == 3 ? mouseSpeed.get() : nullptr;
 	if (s) {
 		if (pad_repeat(input::BTN_LEFT)) { s->ArrowLeft(); padUsed = true; }
 		else if (pad_repeat(input::BTN_RIGHT)) { s->ArrowRight(); padUsed = true; }
@@ -935,7 +940,11 @@ void ControlsWindow::PadInput() {
 void ControlsWindow::DrawContents(const Theme &th, Vec2 sp, int alpha) {
 	Color c = th.Primary(alpha), dim = th.Variant(alpha);
 	box(Rect(sp.x, sp.y, contents.x, contents.y), th.Background(alpha));
-	// The pad: buttons can't be changed in this version.
+	// ControlsWindow.DrawContents. The pad only (its tab, as the PC shows it
+	// with a pad connected); buttons can't be changed in this version.
+	tex("the_world_machine/window_icons/gamepad_tab_selected", sp + Vec2(8, 4), Rect(), c);
+	box(Rect(sp.x, sp.y + 32, 240, 2), c);
+	rowScroll->Draw(th, sp, alpha);
 	static const struct { const char *glyph, *key; } rows[] = {
 		{ "@MOVE", "controls_button_move" },       { "@OK", "controls_button_ok" },
 		{ "@CANCEL", "controls_button_cancel" },   { "@RUN", "controls_button_run" },
@@ -943,20 +952,28 @@ void ControlsWindow::DrawContents(const Theme &th, Vec2 sp, int alpha) {
 		{ "@MASHTEXT", "controls_button_mashtext" }, { "@MOVEMOUSE", "controls_button_movemouse" },
 		{ "@CLICK", "controls_button_mousebutton" },
 	};
-	int y = 4;
-	for (auto &r : rows) {
-		text(sp + Vec2(8, y - 4), r.glyph, c, font::OS, font::Mode::Normal);
-		line(sp + Vec2(44, y), loc::twm(r.key), c, 180);
-		y += 22;
+	const int nrows = (int)(sizeof rows / sizeof rows[0]);
+	for (int i = 0; i < 5; i++) {
+		int r = i + rowScroll->Value();
+		if (r >= nrows) break;
+		Vec2 rp = sp + Vec2(0, i * 34 + 34);
+		// The name ends at x 150 (its texture drawn 300 - width in draw space).
+		std::string name = loc::twm(rows[r].key);
+		int w = font::width(font::OS, name, true);
+		if (w % 2 == 1) w--;
+		line(Vec2(rp.x + 150 - (w + 4), rp.y + 12), name, c);
+		text(rp + Vec2(154, 6), rows[r].glyph, c, font::OS, font::Mode::Normal);
+		if (i != 4) box(Rect(rp.x + 2, rp.y + 32, 218, 2), dim);
 	}
-	box(Rect(sp.x + 236, sp.y + 4, 1, contents.y - 8), dim);
+	box(Rect(sp.x + 240, sp.y, 2, 202), c);
 	moveDead->Draw(th, sp, alpha);
 	mouseDead->Draw(th, sp, alpha);
 	mouseSpeed->Draw(th, sp, alpha);
 	defaults->Draw(sp, th, alpha);
 	if (padUsed) {
-		Rect r = sel == 3 ? Rect(246, 178, 200, 16) : Rect(246, 8 + sel * 40, 200, 32);
+		Rect r = sel == 0 ? Rect(0, 34, 240, 168) : sel == 4 ? Rect(246, 178, 200, 16) : Rect(246, 8 + (sel - 1) * 40, 200, 32);
 		r = translated(Rect(r.x - 3, r.y - 3, r.w + 6, r.h + 6), sp);
+		if (sel == 0) r = translated(Rect(3, 37, 216, 162), sp);   // inside the list, left of its scroll bar
 		box(Rect(r.x, r.y, r.w, 1), c);
 		box(Rect(r.x, r.y + r.h - 1, r.w, 1), c);
 		box(Rect(r.x, r.y, 1, r.h), c);

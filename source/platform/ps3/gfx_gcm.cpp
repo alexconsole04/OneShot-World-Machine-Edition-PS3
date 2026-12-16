@@ -324,7 +324,11 @@ static void set_draw_env() {
 	cellGcmSetStencilTestEnable(ctx, GCM_FALSE);
 	cellGcmSetTwoSidedStencilTestEnable(ctx, GCM_FALSE);
 	cellGcmSetZcullEnable(ctx, GCM_FALSE, GCM_FALSE);
-	cellGcmSetAlphaTestEnable(ctx, GCM_FALSE);
+	// Drop fully transparent texels before blending. Identical output on the
+	// PS3 (they add nothing), and on RPCS3 it keeps the colours stored in
+	// transparent texels from showing where sprites overlap.
+	cellGcmSetAlphaTestEnable(ctx, GCM_TRUE);
+	cellGcmSetAlphaFunc(ctx, CELL_GCM_GREATER, 0);
 	cellGcmSetLogicOpEnable(ctx, GCM_FALSE);
 	cellGcmSetDitherEnable(ctx, GCM_FALSE);
 	cellGcmSetPolygonOffsetFillEnable(ctx, GCM_FALSE);

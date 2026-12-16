@@ -48,6 +48,7 @@ void Player::NormalizeWalkRunSpeed(bool run) {
 }
 
 void Player::Update() {
+	UpdateAberration();
 	if (moveRouteForcing) { CommonUpdate(); return; }
 	if (PlayerHasControl()) {
 		Entity *ie = nullptr;

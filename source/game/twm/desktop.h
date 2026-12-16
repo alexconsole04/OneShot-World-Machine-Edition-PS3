@@ -8,6 +8,7 @@
 // Coordinates are desktop pixels (640x360 on a 16:9 TV), drawn at 2x into
 // the 1280x720 desktop draw space, which is fitted to the TV.
 #pragma once
+#include "../../engine/types.h"
 
 namespace desktop {
 void init();             // WindowManager(): themes, wallpaper, icons, desktop.dat
@@ -18,6 +19,7 @@ bool wallpaper_ready();
 void update();           // cursor, taskbar, windows (and the game inside its window), icons
 void draw();             // everything but the cursor
 void draw_cursor();      // last, over dialogs
+Vec2 space();            // the size of the space the desktop is drawn in
 bool quit_requested();   // Shut Down confirmed
 void close_all();        // a language change: every window closes (no saving)
 // Debug starts and the map switcher: make sure the OneShot window is there.

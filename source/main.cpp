@@ -22,6 +22,7 @@
 #include "game/ui/debug_map_menu.h"
 #include "game/ui/menus.h"
 #include "game/ui/modal.h"
+#include "game/ui/save_bulb.h"
 #include "game/world/pictures.h"
 #include "game/world/player.h"
 #include "game/world/tilemap.h"
@@ -275,6 +276,7 @@ int main(int argc, const char **argv) {
 			desktop::update();   // WindowManager.Update: the game runs inside its window
 		}
 		if (!systemPause) audio::update();
+		save_bulb::update();   // MasterSaveManager.Update
 		// The frame the boot finishes on draws the desktop, not an empty boot
 		// screen (that was a black frame between the logo wipe and the desktop).
 		if (booting && !boot::active()) booting = false;
@@ -293,9 +295,11 @@ int main(int argc, const char **argv) {
 				desktop::draw_cursor();
 			}
 			boot::draw();
+			save_bulb::draw(gm::boot_space());
 		} else if (!tex_view) {
 			desktop::draw();      // wallpaper, icons, windows (the game inside its own), taskbar
 			desktop::draw_cursor();
+			save_bulb::draw(desktop::space());
 			prof::mark("dialogs + cursor");
 		} else {
 			// Texture viewer: raw texture over a magenta/grey checkerboard so

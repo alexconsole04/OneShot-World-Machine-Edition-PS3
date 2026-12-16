@@ -145,6 +145,12 @@ protected:
 	Vec2 spriteSize;
 	int hue = 0, opacity = 255;
 	gfx::Blend blendMode = gfx::Blend::Normal;
+	// colorAbberate: "en" sheets (the World Machine after the solstice) are
+	// drawn with jittering red/green/blue copies.
+	bool colorAberrate = false;
+	int aberrTimer[3] = {};   // red, green, blue
+	Vec2 aberrOffset[3];
+	void UpdateAberration();  // top of Entity.Update / Player.Update
 	int currentPageIndex = -1;
 	Vec2 oldPos, pos, vel;
 	bool active = true;

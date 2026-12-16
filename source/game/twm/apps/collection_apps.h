@@ -165,8 +165,9 @@ public:
 	bool WantsPad() const override { return true; }
 private:
 	std::unique_ptr<Slider> moveDead, mouseDead, mouseSpeed;
+	std::unique_ptr<Slider> rowScroll;   // editButtonsSlider: which 5 of the 9 rows show
 	std::unique_ptr<TextButton> defaults;
-	int sel = 0;
+	int sel = 1;   // 0: the button list, 1-3: the sliders, 4: Restore Default Controls
 	bool padUsed = false;
 };
 

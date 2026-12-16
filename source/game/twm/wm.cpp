@@ -501,6 +501,7 @@ void update() {
 	twm::update();
 }
 void draw() { twm::draw(); }
+Vec2 space() { return Vec2(twm::screen().x * 2, twm::screen().y * 2); }
 void draw_cursor() {
 	if (twm::g_ready && !twm::g_hideUI) twm::cursor().Draw();
 	twm::draw_brightness();
